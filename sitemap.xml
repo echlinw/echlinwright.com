@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://echlinwright.com/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://echlinwright.com/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <image:image><image:loc>https://echlinwright.com/crane.jpg</image:loc></image:image>
+    <image:image><image:loc>https://echlinwright.com/telehandler.jpg</image:loc></image:image>
+    <image:image><image:loc>https://echlinwright.com/scaffold-deck.jpg</image:loc></image:image>
+    <image:image><image:loc>https://echlinwright.com/pipework.jpg</image:loc></image:image>
+    <image:image><image:loc>https://echlinwright.com/platforms.jpg</image:loc></image:image>
+  </url>
 </urlset>
