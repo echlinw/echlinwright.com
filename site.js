@@ -5,8 +5,8 @@ function menu(x){btn.setAttribute('aria-expanded',String(x));nav.classList.toggl
 btn.addEventListener('click',e=>{const opening=!nav.classList.contains('active');menu(opening);if(opening&&e.detail===0)nav.querySelector('a').focus()});
 document.addEventListener('click',e=>{if(!btn.contains(e.target)&&nav.classList.contains('active'))menu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('active')){menu(false);btn.focus()}});
-const print=q('#print'),save=q('#save'),budget=q('#budget'),stock=q('#stock'),fit=q('#match'),reset=q('#reset');
-print.hidden=save.hidden=reset.hidden=q('fieldset').hidden=false;
+const print=q('#print'),save=q('#save');
+print.hidden=save.hidden=false;
 print.addEventListener('click',()=>window.print());
 const note=`Parts enquiry
 
@@ -25,59 +25,42 @@ Could you please confirm the correct match, price including any extras, stock fo
 `;
 const handover=q('#handover');
 handover.hidden=false;
-const brief=`Project handover
+const brief=`Diagram and parts handover
+echlinwright.com
 
-One outcome:
-Who is this for?
-What would count as done?
+Equipment
+Make and model:
+Serial range (keep any full serial number private):
+What failed:
+What has already been changed:
 
-Current source and date:
-Last correction and what it replaces:
-Confirmed facts:
-Unknowns:
-What may stay private? Leave those details out of shared copies.
+Original source
+Manual title and revision:
+Page, figure and item:
+Serial range on the page:
+Does it cover this machine?
+Part number in the illustrated list:
 
-One person responsible for the next change:
-What may change?
-Which actions need permission?
+Compare with the machine
+Markings on the fitted part:
+Photo or drawing reference:
+Known repairs or modifications:
+Differences to resolve:
 
-Current result and how to repeat it:
-Change one input:
-What should change, and what must stay the same?
-Actual result:
-Previous working version and how to restore it:
+Replacement
+Current part number, if confirmed:
+Supplier or dated source:
+What still needs a check on site?
+Who will confirm it?
 
-At handover
-What changed?
-What did you check?
-What remains open?
-Who makes the next decision?
+This is a lookup checklist. Use the manufacturer's instructions for service.
 `;
 function download(text,name){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000)
 }
 save.addEventListener('click',()=>download(note,'parts-enquiry.txt'));
-handover.addEventListener('click',()=>download(brief,'project-handover.txt'));
-function check(){
- const b=budget.checked,s=stock.checked,m=fit.checked;
- q('#fit').classList.toggle('yes',m);
- q('#available').classList.toggle('yes',s);
- q('#score').textContent=(4-Number(s)-Number(m))+' claims need checking';
- q('#why').textContent=[
- m?'The parts desk confirmed the match.':'Size alone doesn’t confirm fit.',
- s?'The stock record supports one L6.':'Stock is unverified.',
- b?'A $25 limit isn’t a $24 quote.':'No price was quoted.',
- 'Pickup by 3 is still a request.'
- ].join(' ');
- const open=m?'The parts desk confirmed that L6 fits.':'Can you send the number on the old lamp or a clear photo of its markings and plug?';
- const have=s?(m?' The stock record shows one.':' I can see one L6 in stock, but I need to check the fit.'):'';
- const ask=[...(!m?['the match']:[]),...(!s?['stock']:[]),b?'whether the price is within $25':'the price'];
- q('#reply').textContent='“'+open+have+' I’ll check '+ask.join(', ')+(ask.length>1?',':'')+' and whether pickup by 3 today is possible.”'
-}
-for(const x of [budget,stock,fit])x.addEventListener('change',check);
-reset.addEventListener('click',()=>{for(const x of [budget,stock,fit])x.checked=false;check();budget.focus({preventScroll:true})});
-window.addEventListener('pageshow',check);check();
+handover.addEventListener('click',()=>download(brief,'diagram-handover.txt'));
 const stages=Array.from(document.querySelectorAll('.step'));
 const shots=Array.from(document.querySelectorAll('.pictures figure')),rail=q('.rail'),names=['Industrial site','Material handling','High-rise access'];
 const wide=matchMedia('(min-width:901px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
