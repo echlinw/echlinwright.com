@@ -25,6 +25,14 @@ if(navigator.clipboard && window.isSecureContext){
    copied=setTimeout(()=>copyState.textContent='',3500)
  })
 }
+document.querySelectorAll('main picture img').forEach(img=>{
+ const source=img.parentElement.querySelector('source');
+ function original(){
+  if(source && img.currentSrc.endsWith('.webp'))source.media='not all'
+ }
+ img.addEventListener('error',original,{once:true});
+ if(img.complete && !img.naturalWidth)original()
+});
 const gallery=q('#gallery'),photos=Array.from(document.querySelectorAll('.zoom'));
 const notes=[
  'The crane, bundles of scaffold and planks at an industrial site.',
