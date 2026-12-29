@@ -281,7 +281,9 @@ h1,h2,h3{overflow-wrap:anywhere}
 body{background:white;letter-spacing:-.01em}
 .skip,header,footer,.actions,.direct,.view,.standfirst,.label,.earlier .spread,#site,#systems,.kit{display:none!important}
 .sequence,.wrap,main .step,.section,#intro,#access,#experience{display:block;min-height:0;padding:0;margin:0;max-width:none;width:100%;border:none}
-.intro-inner{transform:none!important;opacity:1!important}
+.sequence{position:static}
+.panel .when,.earlier .when{order:0}
+.intro-inner{animation:none!important;transform:none!important;opacity:1!important}
 h1{font-size:30pt;letter-spacing:-.045em;margin:0 0 3pt;line-height:1.02;padding:0}h1 span{display:inline}.role{font-size:14pt;margin:0}
 .paper a{text-decoration:underline;text-decoration-color:#829099;text-underline-offset:1.5pt;text-decoration-thickness:.45pt}
 .print-job{display:block!important}
