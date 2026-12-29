@@ -7,6 +7,10 @@ document.addEventListener('click',e=>{if(!btn.contains(e.target)&&nav.classList.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('active')){menu(false);btn.focus()}});
 const print=q('#print'),save=q('#save');
 print.hidden=save.hidden=false;
+document.querySelectorAll('a[href="#kit"]').forEach(link=>link.addEventListener('click',e=>{
+ if(e.detail!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ requestAnimationFrame(()=>{if(location.hash==='#kit')save.focus({preventScroll:true})})
+}));
 print.addEventListener('click',()=>window.print());
 const mail=q('.direct .email'),copy=q('#copy'),copyState=q('#copy-state');
 if(navigator.clipboard && window.isSecureContext){
@@ -48,7 +52,7 @@ if(gallery && gallery.showModal){
   current=(n+photos.length)%photos.length;
   const a=photos[current],thumb=a.previousElementSibling.querySelector("img"),img=new Image();
   img.alt=thumb.alt;
-  img.addEventListener('error',()=>{if(stage.firstChild===img)description.textContent='Photo unavailable. '+img.alt});
+  img.addEventListener('error',()=>{if(stage.firstChild!==img)return;const message=document.createElement('p');message.className='missing';message.textContent=img.alt;stage.replaceChildren(message);title.textContent='Photo unavailable';description.textContent='Try another image or close the viewer.'});
   img.src=a.href;stage.replaceChildren(img);
   title.textContent=a.dataset.title;
   description.textContent=notes[current];
@@ -83,53 +87,10 @@ if(gallery && gallery.showModal){
   if(focus)focus.focus({preventScroll:true})
  })
 }
-const note=`Parts enquiry
-
-Make and model:
-Serial range if known (share privately):
-Old part number / visible markings:
-Where it fits:
-Quantity:
-Connections, dimensions or modifications:
-Photos available:
-Needed by:
-Pickup preference:
-Budget limit if applicable:
-
-Could you please confirm the correct match, price including any extras, stock for that part and when it could be collected?
-`;
+const note="Parts enquiry\r\nechlinwright.com\r\n\r\nWHAT I NEED\r\nMake and model:\r\nSerial range, if known:\r\nKeep the full number private.\r\nOld part number or markings:\r\nWhere it fits:\r\nQuantity and unit:\r\nConnections and dimensions:\r\nAny modifications:\r\nPhoto available:\r\nNeeded by (date, time, zone):\r\nPreferred pickup location:\r\nBudget limit, if any:\r\n\r\nPLEASE CONFIRM\r\nWhat part fits this machine?\r\nHow many are available?\r\nTotal price including extras?\r\nWhich currency? Is tax included?\r\nConfirmed pickup place and time?\r\n\r\nThis is a request for a quote.\r\nPlease wait for my go-ahead.\r\n";
 const handover=q('#handover');
 handover.hidden=false;
-const brief=`Diagram and parts handover
-echlinwright.com
-
-Equipment
-Make and model:
-Serial range (keep any full serial number private):
-What failed:
-What has already been changed:
-
-Original source
-Manual title and revision:
-Page, figure and item:
-Serial range on the page:
-Does it cover this machine?
-Part number in the illustrated list:
-
-Compare with the machine
-Markings on the fitted part:
-Photo or drawing reference:
-Known repairs or modifications:
-Differences to resolve:
-
-Replacement
-Current part number, if confirmed:
-Supplier or dated source:
-What still needs a check on site?
-Who will confirm it?
-
-This is a lookup checklist. Use the manufacturer's instructions for service.
-`;
+const brief="Diagram and parts handover\r\nechlinwright.com\r\n\r\nMACHINE\r\nMake and model:\r\nSerial range:\r\nKeep the full number private.\r\nReported fault:\r\nPrevious repairs or changes:\r\n\r\nORIGINAL DRAWING\r\nManual title and revision:\r\nPage, figure and item:\r\nSerial range on the page:\r\nDoes it cover this machine?\r\nPart number in the list:\r\n\r\nFITTED PART\r\nMarkings on the part:\r\nPhoto or drawing reference:\r\nWhat differs from the drawing?\r\n\r\nREPLACEMENT\r\nCandidate number:\r\nSource for this change:\r\nSupplier and date checked:\r\nConfirmed number, if verified:\r\nConfirmed by:\r\nWhat still needs checking?\r\nWho will check it and when?\r\n\r\nFor identification only.\r\nFollow the manufacturer's\r\ninstructions for service.\r\n";
 function download(text,name){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000)
@@ -137,7 +98,7 @@ function download(text,name){
 save.addEventListener('click',()=>download(note,'parts-enquiry.txt'));
 handover.addEventListener('click',()=>download(brief,'diagram-handover.txt'));
 const stages=Array.from(document.querySelectorAll('.step'));
-const shots=Array.from(document.querySelectorAll('.pictures figure')),rail=q('.rail'),names=['Industrial site','Material handling','High-rise access'];
+const shots=Array.from(document.querySelectorAll('.pictures figure')),rail=q('.rail'),names=['Crane and scaffold materials','Telehandler in the yard','High-rise scaffold deck'];
 const wide=matchMedia('(min-width:901px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const root=document.documentElement,clamp=t=>Math.max(0,Math.min(1,t)),eased=t=>t*t*(3-2*t);
 let frame=0,ix=-1,stops=[],picHeight=1,start=0;
@@ -190,7 +151,17 @@ function go(n){const next=(ix+n+3)%3;window.scrollTo({top:stops[next],behavior:r
 q('#prev').addEventListener('click',()=>go(-1));
 q('#next').addEventListener('click',()=>go(1));
 addEventListener('scroll',request,{passive:true});
-addEventListener('resize',()=>{menu(false);measure()});
+const narrow=matchMedia('(max-width:730px)');
+narrow.addEventListener('change',()=>{
+ const curr=document.activeElement;
+ if(narrow.matches && nav.contains(curr))btn.focus({preventScroll:true});
+ if(!narrow.matches && curr===btn)nav.querySelector('a').focus({preventScroll:true});
+ menu(false);measure()
+});
+document.addEventListener('focusin',e=>{
+ if(nav.classList.contains('active') && !nav.contains(e.target) && !btn.contains(e.target))menu(false)
+});
+addEventListener('resize',measure);
 addEventListener('pageshow',measure);addEventListener('afterprint',measure);
 reduce.addEventListener('change',measure);
 document.fonts.ready.then(measure);
